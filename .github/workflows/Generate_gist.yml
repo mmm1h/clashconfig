@@ -10,6 +10,7 @@ on:
     # 2. 仅当 mihomo.yaml 文件发生变化时才运行
     paths:
       - 'mihomo.yaml'
+      - '.github/workflows/Generate_gist.yml'
 
   # 3. 允许您在 Actions 页面手动触发此工作流
   workflow_dispatch:
@@ -26,6 +27,7 @@ jobs:
           MEIYING_URL: ${{ secrets.MEIYING_URL }}
           YUNDONG_URL: ${{ secrets.YUNDONG_URL }}
           MIJING_URL: ${{ secrets.MIJING_URL }}
+          MIJING2_URL: ${{ secrets.MIJING2_URL }}
           JP_PRIVATE_URL: ${{ secrets.JP_PRIVATE_URL }}
           CF_PRIVATE_URL: ${{ secrets.CF_PRIVATE_URL }}
         run: |
@@ -39,6 +41,7 @@ jobs:
               "__MEIYING_URL__": os.environ.get("MEIYING_URL", ""),
               "__YUNDONG_URL__": os.environ.get("YUNDONG_URL", ""),
               "__MIJING_URL__": os.environ.get("MIJING_URL", ""),
+              "__MIJING2_URL__": os.environ.get("MIJING2_URL", ""),
               "__JP_PRIVATE_URL__": os.environ.get("JP_PRIVATE_URL", ""),
               "__CF_PRIVATE_URL__": os.environ.get("CF_PRIVATE_URL", ""),
           }
