@@ -13,7 +13,7 @@ proxy-providers:
       udp: true
     health-check:
       enable: true
-      interval: 30
+      interval: 300
       timeout: 3000
       lazy: false
       expected-status: 204
@@ -28,7 +28,7 @@ proxy-providers:
       udp: true
     health-check:
       enable: true
-      interval: 30
+      interval: 300
       timeout: 3000
       lazy: false
       expected-status: 204
@@ -47,7 +47,7 @@ proxy-providers:
       udp: true
     health-check:
       enable: true
-      interval: 30
+      interval: 300
       timeout: 3000
       lazy: false
       expected-status: 204
@@ -67,7 +67,7 @@ proxy-providers:
       additional-suffix: "-2"
     health-check:
       enable: true
-      interval: 30
+      interval: 300
       timeout: 3000
       lazy: false
       expected-status: 204
@@ -190,7 +190,7 @@ dns:
     - "https://8.8.8.8/dns-query#♻️ 自动选择"
   # direct-nameserver 留空，直连连接同样遵循 nameserver-policy。
   nameserver-policy:
-    # 复用 AI 规则集中的域名；解析与连接同走 AI 组，不回退国内 DNS。
+    # 保留 Gemini 所需的 Google 共用域名等手工兼容规则。
     "rule-set:Custom_AI": *AIDoH
     # 特例置于大类之前，避免 Steam 社区落到游戏平台的国内 DNS。
     "+.steamcommunity.com": *FreeDoH
@@ -201,12 +201,16 @@ dns:
     "+.msftconnecttest.com": *DomesticDoH
     "+.msftncsi.com": *DomesticDoH
     "+.oray.com": *DomesticDoH
+    # 与连接规则一致，国内直连优先于 AI 分类，Apple Intelligence 优先于通用 Apple 分类。
+    "geosite:apple-cn": *DomesticDoH
+    "geosite:cn": *DomesticDoH
+    "geosite:openai,google-gemini,apple-intelligence,category-ai-chat-!cn,category-ai-!cn": *AIDoH
     "rule-set:fakeip_filter": *DomesticDoH
     "geosite:category-public-tracker,tracker": *DomesticDoH
     "geosite:apple,icloud": *DomesticDoH
     "geosite:steam,epicgames,xbox,playstation,origin,category-games-cn,category-games-!cn,category-game-accelerator-cn,category-game-platforms-download": *DomesticDoH
     "geosite:google-cn,google-play@cn": *DomesticDoH
-    "geosite:jsdelivr,category-ntp,category-ddns,category-speedtest@cn,nvidia@cn,paypal@cn,cn": *DomesticDoH
+    "geosite:jsdelivr,category-ntp,category-ddns,category-speedtest@cn,nvidia@cn,paypal@cn": *DomesticDoH
     # 境外分类兜底必须在国内服务特例之后。
     "geosite:geolocation-!cn": *FreeDoH
   fake-ip-range: 198.18.0.0/15
@@ -262,7 +266,7 @@ proxy-groups:
     type: url-test
     empty-fallback: REJECT
     url: 'https://cp.cloudflare.com/generate_204'
-    interval: 30
+    interval: 300
     timeout: 3000
     lazy: false
     max-failed-times: 2
@@ -280,7 +284,7 @@ proxy-groups:
     type: fallback
     empty-fallback: REJECT
     url: 'https://cp.cloudflare.com/generate_204'
-    interval: 30
+    interval: 300
     timeout: 3000
     lazy: false
     max-failed-times: 2
@@ -371,7 +375,7 @@ proxy-groups:
     type: url-test
     empty-fallback: REJECT
     url: 'https://cp.cloudflare.com/generate_204'
-    interval: 30
+    interval: 300
     timeout: 3000
     lazy: false
     max-failed-times: 2
@@ -387,7 +391,7 @@ proxy-groups:
     type: url-test
     empty-fallback: REJECT
     url: 'https://cp.cloudflare.com/generate_204'
-    interval: 30
+    interval: 300
     timeout: 3000
     lazy: false
     max-failed-times: 2
@@ -402,7 +406,7 @@ proxy-groups:
     type: url-test
     empty-fallback: REJECT
     url: 'https://cp.cloudflare.com/generate_204'
-    interval: 30
+    interval: 300
     timeout: 3000
     lazy: false
     max-failed-times: 2
@@ -412,13 +416,13 @@ proxy-groups:
       - 爪云
       - 密境
       - 密境2
-    filter: '^(?=.*(?i)(SG|Singapore|新加坡|狮城|坡|Lightsail))(?!.*(?i)(4x)).*$'
+    filter: '^(?=.*(?i)(SG|Singapore|新加坡|狮城|坡))(?!.*(?i)(4x)).*$'
 
   - name: 🇯🇵 日本
     type: url-test
     empty-fallback: REJECT
     url: 'https://cp.cloudflare.com/generate_204'
-    interval: 30
+    interval: 300
     timeout: 3000
     lazy: false
     max-failed-times: 2
@@ -434,7 +438,7 @@ proxy-groups:
     type: url-test
     empty-fallback: REJECT
     url: 'https://cp.cloudflare.com/generate_204'
-    interval: 30
+    interval: 300
     timeout: 3000
     lazy: false
     max-failed-times: 2
@@ -454,13 +458,13 @@ proxy-groups:
       - 爪云
       - 密境
       - 密境2
-    filter: '^(?!.*(?i)(HK|Hong Kong|香港|港|TW|Taiwan|台湾|台|SG|Singapore|新加坡|狮城|坡|JP|Japan|日本|US|America|United States|美国|美|DediOne|Lightsail|流量|剩余|应急|官网|套餐)).*$'
+    filter: '^(?!.*(?i)(HK|Hong Kong|香港|港|TW|Taiwan|台湾|台|SG|Singapore|新加坡|狮城|坡|JP|Japan|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|US|America|United States|美国|美|DediOne|流量|剩余|应急|官网|套餐)).*$'
 
   - name: 🌐 其他地区-自动
     type: url-test
     empty-fallback: REJECT
     url: 'https://cp.cloudflare.com/generate_204'
-    interval: 30
+    interval: 300
     timeout: 3000
     lazy: false
     max-failed-times: 2
@@ -471,7 +475,7 @@ proxy-groups:
       - 爪云
       - 密境
       - 密境2
-    filter: '^(?!.*(?i)(HK|Hong Kong|香港|港|TW|Taiwan|台湾|台|SG|Singapore|新加坡|狮城|坡|JP|Japan|日本|US|America|United States|美国|美|DediOne|Lightsail|4x|流量|剩余|应急|官网|套餐)).*$'
+    filter: '^(?!.*(?i)(HK|Hong Kong|香港|港|TW|Taiwan|台湾|台|SG|Singapore|新加坡|狮城|坡|JP|Japan|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|US|America|United States|美国|美|DediOne|4x|流量|剩余|应急|官网|套餐)).*$'
 
 rule-anchor:
   ip: &ip { type: http, interval: 86400, behavior: ipcidr, format: mrs }
@@ -604,7 +608,7 @@ rules:
   # 国内域名判断之后再处理测速，避免国内测速被大类规则提前代理。
   - GEOSITE,category-speedtest,🚀 节点选择
 
-  # AI
+  # AI 主分类保留在广告与国内直连之后，避免覆盖现有例外。
   - GEOSITE,openai,🤖 AI节点
   - GEOSITE,google-gemini,🤖 AI节点
   - GEOSITE,apple-intelligence,🤖 AI节点
