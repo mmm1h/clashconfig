@@ -184,8 +184,10 @@ dns:
   respect-rules: true
   default-nameserver: *AliDoH
   proxy-server-nameserver: *AliDoH
-  # 与作者一致：未分类域名默认使用国内 DoH。
-  nameserver: *AliDoH
+  # 未命中 nameserver-policy 的域名经自动选择组解析。
+  nameserver:
+    - "https://1.1.1.1/dns-query#♻️ 自动选择"
+    - "https://8.8.8.8/dns-query#♻️ 自动选择"
   # direct-nameserver 留空，直连连接同样遵循 nameserver-policy。
   nameserver-policy:
     # 复用 AI 规则集中的域名；解析与连接同走 AI 组，不回退国内 DNS。
@@ -239,7 +241,7 @@ dns:
     - "+.ugreengroup.com"
     - "+.bitwarden.com"
 
-  # 不配置 fallback；AI 规则集、境外分类与显式特例使用代理 DNS，其他未知域名使用国内 DNS。
+  # 不配置 fallback，代理 DNS 失败时不回退到国内 DNS。
 
 proxy-groups:
   - name: "🚀 节点选择"

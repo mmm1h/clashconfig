@@ -66,16 +66,17 @@ DediOne 按美国归组，Lightsail 按新加坡归组；普通自动选择继�
 
 ## DNS 策略与客户端设置
 
-按维护者选择采用 Nikki v11 的解析取舍，并为 AI 增加独立出口：`Custom_AI` 中的域名使用经 `🤖 AI节点` 连接的 Cloudflare / Google DoH；Apple、游戏平台及指定国内服务使用国内 DoH；其余境外分类使用普通代理 DoH，未分类域名默认使用国内 DoH。
+未命中 `nameserver-policy` 的域名默认经 `♻️ 自动选择` 查询 Cloudflare / Google DoH。AI、境外分类和国内服务沿用各自的解析策略。
 
 | 查询类型 | DNS 上游 |
 | --- | --- |
 | `Custom_AI` 中的域名，包括 Claude 核心域名和已收录的辅助服务 | Cloudflare / Google DoH，经 `🤖 AI节点` 代理组 |
-| DNS 引导解析、代理节点域名、未分类域名 | 阿里 IP 形式的 DoH，直连 |
+| 未命中任何解析策略的域名 | Cloudflare / Google DoH，经 `♻️ 自动选择` 代理组 |
+| DNS 引导解析、代理节点域名 | 阿里 IP 形式的 DoH，直连 |
 | Apple、游戏平台、Google 国内域及指定国内服务 | 阿里 / 腾讯 DoH，直连 |
 | `steamcommunity.com` 特例、最终命中 `geolocation-!cn` 的域名 | Cloudflare / Google DoH，经 `🔙 全节点故障转移` 代理组 |
 
-`nameserver-policy` 中 `rule-set:Custom_AI` 位于服务大类之前，复用 `rules/AI.list` 的域名规则，IP 规则不参与 DNS 匹配；境外分类放在末尾。AI DoH 使用 IP 地址连接并明确指定 `#🤖 AI节点`，避免为 DoH 主机额外做域名引导解析。AI 组不可用时解析失败，不改用国内 DNS 或普通故障转移组。直连出口没有单独覆盖 DNS，跟随同一套策略；其他未分类域名仍走国内上游。
+`nameserver-policy` 中 `rule-set:Custom_AI` 位于服务大类之前，复用 `rules/AI.list` 的域名规则，IP 规则不参与 DNS 匹配。境外分类放在末尾。AI DoH 使用 IP 地址连接并明确指定 `#🤖 AI节点`，避免为 DoH 主机额外做域名引导解析。直连出口跟随同一套解析策略。AI 组或自动选择组不可用时，对应查询可能失败，不会回退到国内 DNS。
 
 Fake-IP 过滤负责决定是否返回真实 IP，与 DNS 上游选择分别配置。沿用作者的游戏、Apple、系统连通性检测等过滤，保留原有 Microsoft / OneDrive 及个人域名补充。广告屏蔽继续由规则层的 `🚫 广告屏蔽` 控制。
 
