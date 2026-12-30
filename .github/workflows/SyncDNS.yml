@@ -19,12 +19,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: |
@@ -40,11 +40,12 @@ jobs:
           git config --global user.email "action@github.com"
           
           # 检查是否有文件变动
-          if [[ -n $(git status -s) ]]; then
+          if ! git diff --quiet -- force_ttl_rules.txt; then
             git add force_ttl_rules.txt
             # 提交信息格式：自动更新: 2025-12-17 14:30:05
             git commit -m "自动更新: $(date +'%Y-%m-%d %H:%M:%S')"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           else
             echo "No changes to commit."
           fi

@@ -45,7 +45,7 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 - Group names often include emoji/CJK characters; copy/paste exact strings to avoid subtle mismatches.
 - `QuantumultX.conf` shares policy group names with Mihomo; keep overlaps consistent.
 - Preserve placeholder values unless explicitly updating:
-  - `__MEIYING_URL__`, `__YUNDONG_URL__`, `__JP_PRIVATE_URL__`, `__CF_PRIVATE_URL__` (subscription URLs)
+  - `__YUNDONG_URL__`, `__JP_PRIVATE_URL__`, `__MIJING_URL__`, `__MIJING2_URL__` (active Mihomo/QX subscription URLs; legacy `__MEIYING_URL__` / `__CF_PRIVATE_URL__` remain supported in workflows)
   - `__QX_MITM_P12__` (Quantumult X MITM cert placeholder)
 
 ## Rule list conventions
@@ -73,7 +73,7 @@ Keep this managed block so 'openspec update' can refresh the instructions.
   - Server-side updater to download latest `force_ttl_rules.txt` and optionally restart PaoPaoDNS.
   - Configure `REMOTE_URL`, `LOCAL_FILE`, and `RESTART_CMD` before use.
 - `scripts/update_zashboard.sh`
-  - OpenWrt helper to update OpenClash Zashboard UI; can install a cron job.
+  - OpenWrt helper to update OpenClash Zashboard UI; can install a cron job. (Note: upstream `Zephyruso/zashboard` was archived on 2026-12-02; keep current build or evaluate `MetaCubeX/metacubexd`.)
 
 ## Update flows
 - Add/update custom rules:

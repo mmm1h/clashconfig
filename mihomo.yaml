@@ -11,11 +11,12 @@ proxy-providers:
     exclude-filter: '(?i)^Vless测试节点$'
     override:
       udp: true
+      ip-version: ipv4-prefer
     health-check:
       enable: true
       interval: 300
       timeout: 3000
-      lazy: false
+      lazy: true
       expected-status: 204
       url: https://cp.cloudflare.com/generate_204
 
@@ -26,11 +27,12 @@ proxy-providers:
     path: "./providers/爪云.yaml"
     override:
       udp: true
+      ip-version: ipv4-prefer
     health-check:
       enable: true
       interval: 300
       timeout: 3000
-      lazy: false
+      lazy: true
       expected-status: 204
       url: https://www.gstatic.com/generate_204
 
@@ -45,11 +47,12 @@ proxy-providers:
     exclude-filter: '流量|剩余|应急|官网|套餐'
     override:
       udp: true
+      ip-version: ipv4-prefer
     health-check:
       enable: true
       interval: 300
       timeout: 3000
-      lazy: false
+      lazy: true
       expected-status: 204
       url: https://cp.cloudflare.com/generate_204
 
@@ -64,12 +67,13 @@ proxy-providers:
     exclude-filter: '流量|剩余|应急|官网|套餐'
     override:
       udp: true
+      ip-version: ipv4-prefer
       additional-suffix: "-2"
     health-check:
       enable: true
       interval: 300
       timeout: 3000
-      lazy: false
+      lazy: true
       expected-status: 204
       url: https://cp.cloudflare.com/generate_204
 
@@ -88,12 +92,12 @@ profile:
   store-fake-ip: true          # 持久化 Fake-IP 数据，防止软路由/系统重启时内网 IP 紊乱
 
 geodata-mode: true
-geodata-loader: standard
+geodata-loader: memconservative
 geo-auto-update: true
 geo-update-interval: 24
 ipv6: false
 geox-url:
-  geoip: "https://proxy.hmhi.top/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat"
+  geoip: "https://proxy.hmhi.top/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip-lite.dat"
   geosite: "https://proxy.hmhi.top/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat"
 
 # ----------------- 通用基础参数 end ----------------- #
@@ -201,10 +205,11 @@ dns:
     "+.msftconnecttest.com": *DomesticDoH
     "+.msftncsi.com": *DomesticDoH
     "+.oray.com": *DomesticDoH
+    "api.xiaokld.com": *DomesticDoH
     # 与连接规则一致，国内直连优先于 AI 分类，Apple Intelligence 优先于通用 Apple 分类。
     "geosite:apple-cn": *DomesticDoH
     "geosite:cn": *DomesticDoH
-    "geosite:openai,google-gemini,apple-intelligence,category-ai-chat-!cn,category-ai-!cn": *AIDoH
+    "geosite:openai,google-gemini,apple-intelligence,category-ai-!cn": *AIDoH
     "rule-set:fakeip_filter": *DomesticDoH
     "geosite:category-public-tracker,tracker": *DomesticDoH
     "geosite:apple,icloud": *DomesticDoH
@@ -222,20 +227,22 @@ dns:
     # 常用 Fake IP filter 域名
     - rule-set:fakeip_filter
     # BT/PT
-    - "geosite: category-public-tracker,tracker"
+    - "geosite:category-public-tracker,tracker"
     # Microsoft && Apple
-    - "geosite: microsoft,onedrive,apple,icloud"
+    - "geosite:microsoft,onedrive,apple,icloud"
     # 游戏平台（Steam、Epic、PS等）
-    - "geosite: steam,epicgames,xbox,playstation,origin,category-games-cn,category-games-!cn,category-game-accelerator-cn,category-game-platforms-download"
+    - "geosite:steam,epicgames,xbox,playstation,origin,category-games-cn,category-games-!cn,category-game-accelerator-cn,category-game-platforms-download"
     # Google
-    - "geosite: google-cn,google-play@cn"
+    - "geosite:google-cn,google-play@cn"
     # 其他
-    - "geosite: cloudflare,tailscale,github,private,jsdelivr,category-ntp,category-ddns,category-speedtest@cn,nvidia@cn,paypal@cn,cn"
+    - "geosite:cloudflare,tailscale,github,private,jsdelivr,category-ntp,category-ddns,category-speedtest@cn,nvidia@cn,paypal@cn,cn"
     - "+.push.apple.com"
     - "+.pub.3gppnetwork.org"
     # 系统连通性检测合集，包含 Windows、Android、Firefox 等。
-    - "geosite: connectivity-check"
+    - "geosite:connectivity-check"
     - "+.oray.com"
+    # 显式直连 API（避免依赖代理节点解析与建连）
+    - "api.xiaokld.com"
     # 解决 返回ip地址的域名被误判为国外域名的问题
     - "+.hmhi.top"
     - "+.argotunnel.com"
@@ -268,7 +275,7 @@ proxy-groups:
     url: 'https://cp.cloudflare.com/generate_204'
     interval: 300
     timeout: 3000
-    lazy: false
+    lazy: true
     max-failed-times: 2
     expected-status: 204
     tolerance: 50
@@ -286,7 +293,7 @@ proxy-groups:
     url: 'https://cp.cloudflare.com/generate_204'
     interval: 300
     timeout: 3000
-    lazy: false
+    lazy: true
     max-failed-times: 2
     expected-status: 204
     proxies:
@@ -338,8 +345,6 @@ proxy-groups:
     type: select
     empty-fallback: REJECT
     url: 'https://chatgpt.com/favicon.ico'
-    interval: 300
-    tolerance: 100
     use:
       - 云洞
       - 爪云
@@ -377,7 +382,7 @@ proxy-groups:
     url: 'https://cp.cloudflare.com/generate_204'
     interval: 300
     timeout: 3000
-    lazy: false
+    lazy: true
     max-failed-times: 2
     expected-status: 204
     use:
@@ -393,7 +398,7 @@ proxy-groups:
     url: 'https://cp.cloudflare.com/generate_204'
     interval: 300
     timeout: 3000
-    lazy: false
+    lazy: true
     max-failed-times: 2
     expected-status: 204
     use:
@@ -408,7 +413,7 @@ proxy-groups:
     url: 'https://cp.cloudflare.com/generate_204'
     interval: 300
     timeout: 3000
-    lazy: false
+    lazy: true
     max-failed-times: 2
     expected-status: 204
     use:
@@ -424,7 +429,7 @@ proxy-groups:
     url: 'https://cp.cloudflare.com/generate_204'
     interval: 300
     timeout: 3000
-    lazy: false
+    lazy: true
     max-failed-times: 2
     expected-status: 204
     use:
@@ -440,7 +445,7 @@ proxy-groups:
     url: 'https://cp.cloudflare.com/generate_204'
     interval: 300
     timeout: 3000
-    lazy: false
+    lazy: true
     max-failed-times: 2
     expected-status: 204
     use:
@@ -466,7 +471,7 @@ proxy-groups:
     url: 'https://cp.cloudflare.com/generate_204'
     interval: 300
     timeout: 3000
-    lazy: false
+    lazy: true
     max-failed-times: 2
     expected-status: 204
     tolerance: 50
@@ -494,46 +499,36 @@ rule-providers:
     url: "https://proxy.hmhi.top/https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs"
 
   Custom_Direct:
-    type: http
-    behavior: classical
+    <<: *class
     url: 'https://proxy.hmhi.top/https://raw.githubusercontent.com/mmm1h/clashconfig/main/rules/Direct.list'
     path: ./ruleset/Direct.yaml
-    interval: 86400
-    format: text
 
   Custom_US:
-    type: http
-    behavior: classical
+    <<: *class
     url: 'https://proxy.hmhi.top/https://raw.githubusercontent.com/mmm1h/clashconfig/main/rules/US.list'
     path: ./ruleset/US.yaml
-    interval: 86400
-    format: text
+
   Custom_AI:
-    type: http
-    behavior: classical
+    <<: *class
     url: 'https://proxy.hmhi.top/https://raw.githubusercontent.com/mmm1h/clashconfig/main/rules/AI.list'
     path: ./ruleset/AI.yaml
-    interval: 86400
-    format: text
+
   Custom_JP:
-    type: http
-    behavior: classical
-    url: 'https://proxy.hmhi.top/https://raw.githubusercontent.com/mmm1h/clashconfig/refs/heads/main/rules/JP.list'
+    <<: *class
+    url: 'https://proxy.hmhi.top/https://raw.githubusercontent.com/mmm1h/clashconfig/main/rules/JP.list'
     path: ./ruleset/JP.yaml
-    interval: 86400
-    format: text
+
   Custom_Rules:
-    type: http
-    behavior: classical
+    <<: *class
     url: 'https://proxy.hmhi.top/https://raw.githubusercontent.com/mmm1h/clashconfig/main/rules/Rules.list'
     path: ./ruleset/Rules.yaml
-    interval: 86400
-    format: text
 
 rules:
 
-  # 保留 Android Play Store 的进程特例，其余 AI 连接优先于广告和服务大类。
+  # 保留 Android Play Store 的进程特例，EasyTier 组网进程直连，其余 AI 连接优先于广告和服务大类。
   - PROCESS-NAME,com.android.vending,🇺🇸 美国
+  - PROCESS-NAME,easytier-core.exe,DIRECT
+  - PROCESS-NAME,easytier-core,DIRECT
   - PROCESS-NAME,agy.exe,🤖 AI节点
   - RULE-SET,Custom_AI,🤖 AI节点
 
@@ -560,6 +555,7 @@ rules:
 
   # --- 广告屏蔽 ---
   - GEOSITE,category-ads-all,🚫 广告屏蔽
+  - GEOSITE,adobe-activation,🚫 广告屏蔽
   - GEOSITE,adobe,🚫 广告屏蔽
 
   # --- 自定义规则 ---
@@ -567,6 +563,8 @@ rules:
   - DOMAIN,services.googleapis.cn,🎮 游戏专用
   - RULE-SET,Custom_US,🇺🇸 美国
   - RULE-SET,Custom_JP,🇯🇵 日本
+  # 自建反代直连，避免冷启动或节点故障时无法拉取 GeoData 与规则集。
+  - DOMAIN,proxy.hmhi.top,DIRECT
   - RULE-SET,Custom_Rules,🚀 节点选择
   - RULE-SET,Custom_Direct,🎯 全球直连
 
@@ -597,6 +595,10 @@ rules:
   # Microsoft
   - GEOSITE,microsoft@cn,🎯 全球直连
 
+  # Google 国内服务（与 DomesticDoH 及 fake-ip-filter 口径一致）
+  - GEOSITE,google-play@cn,🎯 全球直连
+  - GEOSITE,google-cn,🎯 全球直连
+
   # 其他
   - GEOSITE,nvidia@cn,🎯 全球直连
   - GEOSITE,paypal@cn,🎯 全球直连
@@ -612,7 +614,6 @@ rules:
   - GEOSITE,openai,🤖 AI节点
   - GEOSITE,google-gemini,🤖 AI节点
   - GEOSITE,apple-intelligence,🤖 AI节点
-  - GEOSITE,category-ai-chat-!cn,🤖 AI节点
   - GEOSITE,category-ai-!cn,🤖 AI节点
 
   # 游戏
@@ -655,9 +656,6 @@ rules:
   - GEOSITE,google-play,🚀 节点选择
   - GEOSITE,google,🚀 节点选择
   - GEOSITE,googlefcm,🚀 节点选择
-  # Google
-  - GEOSITE,google-play@cn,🚀 节点选择
-  - GEOSITE,google-cn,🚀 节点选择
 
   # 其他
   - GEOSITE,telegram,🚀 节点选择

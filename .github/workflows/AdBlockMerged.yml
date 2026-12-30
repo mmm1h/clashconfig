@@ -23,11 +23,12 @@ jobs:
     steps:
       # 第一步：检出（checkout）您的仓库代码
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # 第二步：拉取远程文件、处理并生成带头信息的文件
       - name: Fetch, process, and generate list with header
         run: |
+          set -euo pipefail
           # --- 配置 ---
           TARGET_FILE="AdBlockMerged.list"
           AUTHOR="mmm1h"
@@ -51,13 +52,25 @@ jobs:
           )
           
           # --- 下载 ---
-          # 循环遍历URL列表，下载内容并追加到原始临时文件中
+          # 循环遍历URL列表，下载内容并追加到原始临时文件中；任意源失败或返回 HTML 错误页时立即中止。
           for url in "${URLS[@]}"; do
             echo "Fetching from $url"
-            curl -L -sS "$url" >> $RAW_TEMP_FILE || echo "Warning: Failed to fetch $url"
+            PART_TEMP_FILE=$(mktemp)
+            if ! curl -fsSL --retry 3 --retry-delay 2 --max-time 30 "$url" -o "$PART_TEMP_FILE"; then
+              echo "Error: Failed to fetch $url" >&2
+              rm -f "$PART_TEMP_FILE" "$RAW_TEMP_FILE" "$CLEANED_TEMP_FILE"
+              exit 1
+            fi
+            if grep -qiE '<(!doctype|html|head|body|title|h1)\b' "$PART_TEMP_FILE"; then
+              echo "Error: Unexpected HTML error response from $url" >&2
+              rm -f "$PART_TEMP_FILE" "$RAW_TEMP_FILE" "$CLEANED_TEMP_FILE"
+              exit 1
+            fi
+            cat "$PART_TEMP_FILE" >> "$RAW_TEMP_FILE"
+            rm -f "$PART_TEMP_FILE"
 
             # 【修复关键】手动添加一个换行符，防止文件首尾相连
-            echo "" >> $RAW_TEMP_FILE
+            echo "" >> "$RAW_TEMP_FILE"
           done
           
           # --- 处理数据 ---
@@ -65,10 +78,28 @@ jobs:
           # 1. 使用 sed 去除行内注释（匹配 # 及其后的所有内容）和行尾空格
           # 2. 使用 grep 过滤掉处理后产生的空行、以及不需要的规则类型
           # 3. sort -u 排序并去重
-          sed 's/[[:blank:]]*#.*$//' $RAW_TEMP_FILE \
+          sed 's/[[:blank:]]*#.*$//' "$RAW_TEMP_FILE" \
           | grep -vE '^\s*$' \
           | grep -vE '(^URL-REGEX,|^USER-AGENT,)' \
-          | sort -u > $CLEANED_TEMP_FILE
+          | sort -u > "$CLEANED_TEMP_FILE"
+
+          if [ ! -s "$CLEANED_TEMP_FILE" ]; then
+            echo "Error: Cleaned rule list is empty; retaining existing $TARGET_FILE" >&2
+            rm -f "$RAW_TEMP_FILE" "$CLEANED_TEMP_FILE"
+            exit 1
+          fi
+
+          # 忽略元数据头中的更新时间，仅规则正文实质变化时才重写目标文件。
+          if [ -f "$TARGET_FILE" ]; then
+            EXISTING_BODY=$(mktemp)
+            grep -vE '^(#|\s*$)' "$TARGET_FILE" > "$EXISTING_BODY" || true
+            if cmp -s "$EXISTING_BODY" "$CLEANED_TEMP_FILE"; then
+              echo "Rule content unchanged; skipping update to $TARGET_FILE"
+              rm -f "$EXISTING_BODY" "$RAW_TEMP_FILE" "$CLEANED_TEMP_FILE"
+              exit 0
+            fi
+            rm -f "$EXISTING_BODY"
+          fi
           
           # --- 生成文件头 ---
           echo "Generating metadata header..."
@@ -103,7 +134,7 @@ jobs:
 
       # 第三步：提交并推送文件更改
       - name: Commit and push changes
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           # 更新了提交信息
           commit_message: "自动更新: ${{ env.COMMIT_DATE }}"

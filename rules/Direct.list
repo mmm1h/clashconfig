@@ -2,18 +2,18 @@
 #DOMAIN-SUFFIX,hmhi.top
 
 #直连
-DOMAIN-SUFFIX,argotunnel.com,DIRECT
-DOMAIN-SUFFIX,cftunnel.com,DIRECT
-DOMAIN,api.cloudflare.com,DIRECT
-IP-CIDR,198.41.192.0/24,DIRECT,no-resolve
-IP-CIDR,198.41.200.0/24,DIRECT,no-resolve
+DOMAIN-SUFFIX,argotunnel.com
+DOMAIN-SUFFIX,cftunnel.com
+DOMAIN,api.cloudflare.com
+IP-CIDR,198.41.192.0/24,no-resolve
+IP-CIDR,198.41.200.0/24,no-resolve
+DOMAIN,api.xiaokld.com
 
 DOMAIN-SUFFIX,api.pindo.cc
 #DOMAIN-KEYWORD,gdstudio
 DOMAIN-SUFFIX,ntfy.sh
 DOMAIN-KEYWORD,wallpaperengine
 DOMAIN-SUFFIX,assets1.xboxlive.com
-DOMAIN-SUFFIX,assets2.xboxlive.com
 DOMAIN-SUFFIX,assets2.xboxlive.com
 
 #工作

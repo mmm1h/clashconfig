@@ -39,6 +39,7 @@ class OpenClashGenerationTests(unittest.TestCase):
         self.assertNotIn("private.example", module + bypass)
         self.assertEqual(self.patch_data(module)["dns"]["nameserver-policy!"],
                          yaml.safe_load(SOURCE)["dns"]["nameserver-policy"])
+        self.assertEqual(self.patch_data(module)["find-process-mode!"], "off")
         self.assertNotIn("listen!", self.patch_data(module)["dns"])
         self.assertNotIn("[Overwrite]", module)
         self.assertIn("force=false", module)
