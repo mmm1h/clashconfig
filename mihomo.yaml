@@ -188,10 +188,8 @@ dns:
   respect-rules: true
   default-nameserver: *AliDoH
   proxy-server-nameserver: *AliDoH
-  # 未命中 nameserver-policy 的域名经自动选择组解析。
-  nameserver:
-    - "https://1.1.1.1/dns-query#♻️ 自动选择"
-    - "https://8.8.8.8/dns-query#♻️ 自动选择"
+  # 未命中 nameserver-policy 的域名经全节点故障转移组解析。
+  nameserver: *FreeDoH
   # direct-nameserver 留空，直连连接同样遵循 nameserver-policy。
   nameserver-policy:
     # 保留 Gemini 所需的 Google 共用域名等手工兼容规则。

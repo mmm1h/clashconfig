@@ -128,6 +128,26 @@ class OpenClashGenerationTests(unittest.TestCase):
             self.assertEqual(original, [p.read_bytes() for p in paths])
             self.assertFalse(list((root / "openclash").glob(".openclash-*")))
 
+    def test_repo_default_nameservers_use_failover_group(self):
+        source_text = (generator.ROOT / "mihomo.yaml").read_text(encoding="utf-8")
+        config = yaml.safe_load(source_text)
+        expected = [
+            "https://1.1.1.1/dns-query#🔙 全节点故障转移",
+            "https://8.8.8.8/dns-query#🔙 全节点故障转移",
+        ]
+        self.assertEqual(config["dns"]["nameserver"], expected)
+        module, _ = generator.render(
+            source_text,
+            TEMPLATE,
+            (generator.ROOT / "openclash/bypass_extra_ipv4.list").read_text(encoding="utf-8"),
+        )
+        data = self.patch_data(module)
+        self.assertEqual(data["dns"]["nameserver!"], expected)
+        self.assertIsNot(
+            data["dns"]["nameserver!"],
+            data["dns"]["nameserver-policy!"]["geosite:geolocation-!cn"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
